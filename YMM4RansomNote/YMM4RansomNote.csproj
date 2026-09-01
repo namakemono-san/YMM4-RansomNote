@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <OutDir>$(SolutionDir)build\$(Configuration)\</OutDir>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="Exists('$(YMM4_PATH)\YukkuriMovieMaker.Plugin.dll')">
+    <VorticeDir>$(YMM4_PATH)\</VorticeDir>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="!Exists('$(YMM4_PATH)\YukkuriMovieMaker.Plugin.dll')">
+    <VorticeDir>$(MSBuildThisFileDirectory)..\libs\</VorticeDir>
+  </PropertyGroup>
+
+  <ItemGroup Condition="Exists('$(YMM4_PATH)\YukkuriMovieMaker.Plugin.dll')">
+    <Reference Include="YukkuriMovieMaker.Plugin"
+               HintPath="$(YMM4_PATH)\YukkuriMovieMaker.Plugin.dll"
+               Private="false" ExcludeAssets="runtime" />
+    <Reference Include="YukkuriMovieMaker.Controls"
+               HintPath="$(YMM4_PATH)\YukkuriMovieMaker.Controls.dll"
+               Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup Condition="!Exists('$(YMM4_PATH)\YukkuriMovieMaker.Plugin.dll')">
+    <Reference Include="YukkuriMovieMaker.Plugin"
+               HintPath="..\libs\YukkuriMovieMaker.Plugin.dll"
+               Private="false" ExcludeAssets="runtime" />
+    <Reference Include="YukkuriMovieMaker.Controls"
+               HintPath="..\libs\YukkuriMovieMaker.Controls.dll"
+               Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Vortice.Direct2D1" HintPath="$(VorticeDir)Vortice.Direct2D1.dll" Private="false" ExcludeAssets="runtime" />
+    <Reference Include="Vortice.DirectX" HintPath="$(VorticeDir)Vortice.DirectX.dll" Private="false" ExcludeAssets="runtime" />
+    <Reference Include="Vortice.Mathematics" HintPath="$(VorticeDir)Vortice.Mathematics.dll" Private="false" ExcludeAssets="runtime" />
+    <Reference Include="SharpGen.Runtime" HintPath="$(VorticeDir)SharpGen.Runtime.dll" Private="false" ExcludeAssets="runtime" />
+    <Reference Include="SharpGen.Runtime.COM" HintPath="$(VorticeDir)SharpGen.Runtime.COM.dll" Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <Target Name="PostBuild" AfterTargets="Build" Condition="Exists('$(YMM4_PATH)\YukkuriMovieMaker.exe')">
+    <ItemGroup>
+      <BuildArtifacts Include="$(OutDir)**\*.*" />
+      <DeployDest Include="@(BuildArtifacts->'$(YMM4_PATH)\user\plugin\YMM4RansomNote\%(RecursiveDir)%(Filename)%(Extension)')" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(BuildArtifacts)"
+          DestinationFiles="@(DeployDest)"
+          SkipUnchangedFiles="true"
+          ContinueOnError="WarnAndContinue"
+          Retries="0" />
+  </Target>
+
+</Project>
