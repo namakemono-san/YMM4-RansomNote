@@ -1,6 +1,7 @@
 using YMM4RansomNote.Shapes;
 using YukkuriMovieMaker.Plugin;
 using YukkuriMovieMaker.Plugin.Shape;
+using YukkuriMovieMaker.Plugin.Update;
 using YukkuriMovieMaker.Project;
 
 namespace YMM4RansomNote;
@@ -9,6 +10,8 @@ namespace YMM4RansomNote;
 public class Plugin : IShapePlugin
 {
     public string Name => "切り抜き文字";
+
+    public IPluginUpdater? Updater { get; } = new GitHubReleasesPluginUpdater<Plugin>("namakemono-san", "YMM4-RansomNote");
 
     public bool IsExoShapeSupported => false;
 
