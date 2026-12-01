@@ -5,6 +5,9 @@ on:
     tags:
       - "v*"
 
+env:
+  PLUGIN_NAME: YMM4RansomNote
+
 jobs:
   build_and_release:
     name: Build and Release
@@ -21,27 +24,43 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Publish
+      - name: Setup YMM4
+        id: ymm4
+        uses: ./.github/actions/setup-ymm4
+
+      - name: Resolve version from tag
+        id: version
+        shell: pwsh
         run: |
-          dotnet publish YMM4RansomNote/YMM4RansomNote.csproj --configuration Release -o publish
+          $tag = "${{ github.ref_name }}"
+          "version=$($tag.TrimStart('v'))" >> $env:GITHUB_OUTPUT
 
-      - name: Copy README to publish folder
-        run: Copy-Item ".github\assets\readme.txt" -Destination "publish\readme.txt"
+      - name: Publish
+        shell: pwsh
+        env:
+          YMM4_PATH: ${{ steps.ymm4.outputs.path }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          dotnet publish YMM4RansomNote/YMM4RansomNote.csproj --configuration Release --output publish -p:Version="$env:VERSION"
 
-      - name: Copy LICENSE to publish folder
-        run: Copy-Item "LICENSE" -Destination "publish\LICENSE"
+      - name: Copy README and LICENSE to publish folder
+        shell: pwsh
+        run: |
+          Copy-Item ".github\assets\readme.txt" -Destination "publish\readme.txt"
+          Copy-Item "LICENSE" -Destination "publish\LICENSE"
 
-      - name: Create ZIP
-        run: Compress-Archive -Path "publish\*" -DestinationPath "publish\YMM4RansomNote.zip"
-
-      - name: Rename ZIP to .ymme
-        run: Move-Item publish\YMM4RansomNote.zip publish\YMM4RansomNote.ymme
+      - name: Create ZIP and rename to .ymme
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "publish\*" -DestinationPath "$env:PLUGIN_NAME.zip" -CompressionLevel Optimal
+          Move-Item "$env:PLUGIN_NAME.zip" "$env:PLUGIN_NAME.ymme"
 
       - name: Create Release
         uses: ncipollo/release-action@v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           tag: ${{ github.ref_name }}
-          artifacts: publish/YMM4RansomNote.ymme
+          name: ${{ github.ref_name }}
+          artifacts: ${{ env.PLUGIN_NAME }}.ymme
           draft: true
           prerelease: true
