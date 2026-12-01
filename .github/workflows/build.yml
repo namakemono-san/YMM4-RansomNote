@@ -10,7 +10,7 @@ on:
 
 jobs:
   build:
-    name: Build and Test
+    name: Build
     runs-on: windows-latest
 
     steps:
@@ -21,5 +21,12 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      - name: Setup YMM4
+        id: ymm4
+        uses: ./.github/actions/setup-ymm4
+
       - name: Build
+        shell: pwsh
+        env:
+          YMM4_PATH: ${{ steps.ymm4.outputs.path }}
         run: dotnet build --configuration Release
