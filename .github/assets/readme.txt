@@ -1,7 +1,7 @@
 ◆ YMM4 Ransom Note
 
 YMM4 Ransom Note は、新聞や雑誌の活字を切り抜いて貼り付けたような文字
-（いわゆる脅迫状風／ransom note）を描く YukkuriMovieMaker4（以下、YMM4）用の
+（いわゆる脅迫状風／ransom note）を描く ゆっくりMovieMaker4（以下、YMM4）用の
 図形プラグインです。
 
 文字を入力するだけで、1文字ずつ紙片に切り抜かれ、フォントも紙の形も
